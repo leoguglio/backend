@@ -1,0 +1,284 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Propietario {
+  id: Int!
+  nombre: String!
+  apellido: String!
+  email: String!
+  telefono: String
+}
+
+type PaginatedMeta {
+  total: Int!
+  page: Int!
+  limit: Int!
+  totalPages: Int!
+}
+
+type PaginatedPropietarios {
+  items: [Propietario!]!
+  meta: PaginatedMeta!
+}
+
+type Inquilino {
+  id: Int!
+  nombre: String!
+  apellido: String!
+  email: String!
+  telefono: String
+}
+
+type PaginatedInquilinos {
+  items: [Inquilino!]!
+  meta: PaginatedMeta!
+}
+
+type Propiedad {
+  id: Int!
+  direccion: String!
+  ciudad: String!
+  propietarioId: Int!
+}
+
+type PaginatedPropiedades {
+  items: [Propiedad!]!
+  meta: PaginatedMeta!
+}
+
+type Servicio {
+  id: Int!
+  nombre: String!
+  descripcion: String!
+  costo: Int!
+}
+
+type PaginatedServicios {
+  items: [Servicio!]!
+  meta: PaginatedMeta!
+}
+
+type Contrato {
+  id: Int!
+  fechaInicio: DateTime!
+  fechaFin: DateTime!
+  montoMensual: Float!
+  diaVencimiento: Int!
+  incrementoAnual: Float
+  observaciones: String
+  activo: Boolean!
+  propiedadId: Int!
+  inquilinoId: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type PaginatedContratos {
+  items: [Contrato!]!
+  meta: PaginatedMeta!
+}
+
+type DetalleServicioRendicion {
+  id: Int!
+  rendicionId: Int!
+  nombreServicio: String!
+  monto: Float!
+  comprobante: String
+  createdAt: DateTime!
+}
+
+type Rendicion {
+  id: Int!
+  periodo: DateTime!
+  mesAnio: String!
+  montoAlquiler: Float!
+  montoServicios: Float!
+  comision: Float!
+  montoTotal: Float!
+  estado: EstadoRendicion!
+  fechaGeneracion: DateTime!
+  fechaPago: DateTime
+  observaciones: String
+  contratoId: Int!
+  detalleServicios: [DetalleServicioRendicion]
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Estado de la rendición"""
+enum EstadoRendicion {
+  BORRADOR
+  GENERADA
+  ENVIADA
+  PAGADA
+}
+
+type RendicionPorPropietario {
+  propietarioId: Int!
+  nombrePropietario: String!
+  mesAnio: String!
+  rendiciones: [Rendicion!]!
+  totalAlquileres: Float!
+  totalServicios: Float!
+  totalComisiones: Float!
+  totalGeneral: Float!
+}
+
+type PaginatedRendiciones {
+  items: [Rendicion!]!
+  meta: PaginatedMeta!
+}
+
+type Pago {
+  id: Int!
+  fecha: DateTime!
+  monto: Float!
+  tipo: TipoPago!
+  concepto: String
+  metodoPago: String
+  comprobante: String
+  observaciones: String
+  estado: EstadoPago!
+  contratoId: Int!
+  servicioId: Int
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Tipo de pago"""
+enum TipoPago {
+  ALQUILER
+  SERVICIO
+  OTRO
+}
+
+"""Estado del pago"""
+enum EstadoPago {
+  PENDIENTE
+  PAGADO
+  VENCIDO
+}
+
+type ResumenPagoContrato {
+  contratoId: Int!
+  periodo: DateTime!
+  pagos: [Pago!]!
+  totalPagado: Float!
+  totalPendiente: Float!
+  totalVencido: Float!
+  totalGeneral: Float!
+}
+
+type PaginatedPagos {
+  items: [Pago!]!
+  meta: PaginatedMeta!
+}
+
+type Query {
+  propietarios(pagination: PaginationInput): PaginatedPropietarios!
+  inquilinos(pagination: PaginationInput): PaginatedInquilinos!
+  propiedades(pagination: PaginationInput): PaginatedPropiedades!
+  servicios(pagination: PaginationInput): PaginatedServicios!
+  contratos(pagination: PaginationInput): PaginatedContratos!
+  contrato(id: Int!): Contrato!
+  rendiciones(pagination: PaginationInput): PaginatedRendiciones!
+  rendicion(id: Int!): Rendicion!
+  rendicionPorPropietario(propietarioId: Int!, mesAnio: String!): RendicionPorPropietario!
+  pagos(pagination: PaginationInput): PaginatedPagos!
+  pago(id: Int!): Pago!
+  pagosPorContrato(contratoId: Int!): [Pago!]!
+  pagosPendientes(contratoId: Int): [Pago!]!
+  resumenPagoContrato(contratoId: Int!, periodo: DateTime!): ResumenPagoContrato!
+}
+
+input PaginationInput {
+  page: Int = 1
+  limit: Int = 10
+  sortBy: String
+  sortOrder: String
+  search: String
+}
+
+type Mutation {
+  createPropietario(createPropietarioInput: CreatePropietarioInput!): Propietario!
+  createInquilino(createInquilinoInput: CreateInquilinoInput!): Inquilino!
+  createPropiedad(createPropiedadInput: CreatePropiedadInput!): Propiedad!
+  createServicio(createServicioInput: CreateServicioInput!): Servicio!
+  createContrato(createContratoInput: CreateContratoInput!): Contrato!
+  generarRendicion(input: GenerarRendicionInput!): Rendicion!
+  actualizarEstadoRendicion(id: Int!, estado: EstadoRendicion!, fechaPago: DateTime): Rendicion!
+  createPago(input: CreatePagoInput!): Pago!
+  updatePagoEstado(input: UpdatePagoEstadoInput!): Pago!
+  deletePago(id: Int!): Pago!
+}
+
+input CreatePropietarioInput {
+  nombre: String!
+  apellido: String!
+  email: String!
+  telefono: String!
+}
+
+input CreateInquilinoInput {
+  nombre: String!
+  apellido: String!
+  email: String!
+  telefono: String!
+}
+
+input CreatePropiedadInput {
+  direccion: String!
+  ciudad: String!
+  propietarioId: Int!
+}
+
+input CreateServicioInput {
+  nombre: String!
+  descripcion: String!
+  costo: Float!
+  propiedadId: Int!
+}
+
+input CreateContratoInput {
+  fechaInicio: DateTime!
+  fechaFin: DateTime!
+  montoMensual: Float!
+  diaVencimiento: Int! = 10
+  incrementoAnual: Float
+  observaciones: String
+  propiedadId: Int!
+  inquilinoId: Int!
+  serviciosIds: [Int!]
+}
+
+input GenerarRendicionInput {
+  contratoId: Int!
+  periodo: DateTime!
+  comision: Float
+  observaciones: String
+}
+
+input CreatePagoInput {
+  fecha: DateTime!
+  monto: Float!
+  tipo: TipoPago! = ALQUILER
+  concepto: String
+  metodoPago: String
+  comprobante: String
+  observaciones: String
+  estado: EstadoPago! = PENDIENTE
+  contratoId: Int!
+  servicioId: Int
+}
+
+input UpdatePagoEstadoInput {
+  id: Int!
+  estado: EstadoPago!
+  observaciones: String
+}

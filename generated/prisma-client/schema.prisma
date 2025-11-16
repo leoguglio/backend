@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Propietario {
+  id          Int         @id @default(autoincrement())
+  nombre      String
+  apellido    String
+  email       String      @unique
+  telefono    String?
+  propiedades Propiedad[]
+}
+
+model Inquilino {
+  id        Int        @id @default(autoincrement())
+  nombre    String
+  apellido  String
+  email     String     @unique
+  telefono  String?
+  contratos Contrato[]
+}
+
+model Propiedad {
+  id            Int         @id @default(autoincrement())
+  direccion     String
+  ciudad        String
+  propietario   Propietario @relation(fields: [propietarioId], references: [id])
+  propietarioId Int
+  contratos     Contrato[]
+  servicios     Servicio[]
+}
+
+model Contrato {
+  id          Int       @id @default(autoincrement())
+  fechaInicio DateTime
+  fechaFin    DateTime
+  propiedad   Propiedad @relation(fields: [propiedadId], references: [id])
+  propiedadId Int
+  inquilino   Inquilino @relation(fields: [inquilinoId], references: [id])
+  inquilinoId Int
+  pagos       Pago[]
+}
+
+model Pago {
+  id         Int      @id @default(autoincrement())
+  fecha      DateTime
+  monto      Float
+  contrato   Contrato @relation(fields: [contratoId], references: [id])
+  contratoId Int
+}
+
+model Servicio {
+  id          Int       @id @default(autoincrement())
+  nombre      String
+  descripcion String?
+  costo       Float
+  propiedad   Propiedad @relation(fields: [propiedadId], references: [id])
+  propiedadId Int
+}

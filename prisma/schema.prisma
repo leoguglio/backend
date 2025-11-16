@@ -1,0 +1,151 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Propietario {
+  id          Int       @id @default(autoincrement())
+  nombre      String
+  apellido    String
+  email       String    @unique
+  telefono    String?
+  propiedades Propiedad[]
+}
+
+model Inquilino {
+  id          Int       @id @default(autoincrement())
+  nombre      String
+  apellido    String
+  email       String    @unique
+  telefono    String?
+  contratos   Contrato[]
+}
+
+model Propiedad {
+  id          Int       @id @default(autoincrement())
+  direccion   String
+  ciudad      String
+  propietario Propietario @relation(fields: [propietarioId], references: [id])
+  propietarioId Int
+  contratos   Contrato[]
+  servicios   Servicio[]
+}
+
+model Contrato {
+  id                    Int       @id @default(autoincrement())
+  fechaInicio           DateTime
+  fechaFin              DateTime
+  montoMensual          Float
+  diaVencimiento        Int       @default(10)
+  incrementoAnual       Float?
+  observaciones         String?
+  activo                Boolean   @default(true)
+  propiedad             Propiedad @relation(fields: [propiedadId], references: [id])
+  propiedadId           Int
+  inquilino             Inquilino @relation(fields: [inquilinoId], references: [id])
+  inquilinoId           Int
+  pagos                 Pago[]
+  contratoServicios     ContratoServicio[]
+  rendiciones           Rendicion[]
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model ContratoServicio {
+  id          Int       @id @default(autoincrement())
+  contrato    Contrato  @relation(fields: [contratoId], references: [id])
+  contratoId  Int
+  servicio    Servicio  @relation(fields: [servicioId], references: [id])
+  servicioId  Int
+  incluido    Boolean   @default(true)
+  pagadoPor   String    @default("inmobiliaria") // "inmobiliaria" o "inquilino"
+  createdAt   DateTime  @default(now())
+}
+
+enum TipoPago {
+  ALQUILER
+  SERVICIO
+  OTRO
+}
+
+enum EstadoPago {
+  PENDIENTE
+  PAGADO
+  VENCIDO
+}
+
+model Pago {
+  id            Int         @id @default(autoincrement())
+  fecha         DateTime
+  monto         Float
+  tipo          TipoPago    @default(ALQUILER)
+  concepto      String?
+  metodoPago    String?
+  comprobante   String?
+  observaciones String?
+  estado        EstadoPago  @default(PENDIENTE)
+  contrato      Contrato    @relation(fields: [contratoId], references: [id])
+  contratoId    Int
+  servicioId    Int?        // Referencia opcional si es pago de servicio
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+enum EstadoRendicion {
+  BORRADOR
+  GENERADA
+  ENVIADA
+  PAGADA
+}
+
+model Rendicion {
+  id                  Int             @id @default(autoincrement())
+  periodo             DateTime        // Primer día del mes (ej: 2025-11-01)
+  mesAnio             String          // "Noviembre 2025"
+  montoAlquiler       Float
+  montoServicios      Float           // Solo servicios pagados por inmobiliaria
+  comision            Float           @default(0)
+  montoTotal          Float           // alquiler + servicios - comision
+  estado              EstadoRendicion @default(BORRADOR)
+  fechaGeneracion     DateTime        @default(now())
+  fechaPago           DateTime?
+  observaciones       String?
+  contrato            Contrato        @relation(fields: [contratoId], references: [id])
+  contratoId          Int
+  detalleServicios    DetalleServicioRendicion[]
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@unique([contratoId, periodo])
+}
+
+model DetalleServicioRendicion {
+  id            Int       @id @default(autoincrement())
+  rendicion     Rendicion @relation(fields: [rendicionId], references: [id], onDelete: Cascade)
+  rendicionId   Int
+  nombreServicio String
+  monto         Float
+  comprobante   String?
+  createdAt     DateTime  @default(now())
+}
+
+model Servicio {
+  id                Int       @id @default(autoincrement())
+  nombre            String
+  descripcion       String?
+  costo             Float
+  propiedad         Propiedad @relation(fields: [propiedadId], references: [id])
+  propiedadId       Int
+  contratoServicios ContratoServicio[]
+  createdAt         DateTime  @default(now())
+}
